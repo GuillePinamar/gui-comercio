@@ -4,20 +4,31 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Gui-Comercio</title>
+        <link rel="shortcut icon" href="img/favicon.png" type="image/x-icon">
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
         <link rel="stylesheet" href="css/styles.css">
     </head>
     <body>
         <header>
             <nav class="navbar bg-body-tertiary border-bottom">
                 <div class="container-fluid px-3 px-lg-4">
-                    <a class="navbar-brand fw-bold" href="#" data-vista="catalogo">Gui-Comercio</a>
+                    <a class="navbar-brand d-flex align-items-center gap-2 fw-bold py-0" data-vista="catalogo">
+                        <img src="img/logo-navbar.png"
+                             alt="Logo Gui-Comercio"
+                             height="60"
+                             class="d-inline-block object-fit-contain"
+                             onerror="this.style.display='none';">
+                        <span>Gui-Comercio</span>
+                    </a>
                     <div class="d-flex align-items-center gap-2">
                         <button class="btn btn-outline-primary btn-sm d-none" id="btnAbrirCarrito">
+                            <i class="bi bi-cart3 me-1" aria-hidden="true"></i>
                             Carrito (<span id="contadorCarrito">0</span>)
                         </button>
                         <div id="navUsuarioInvitado">
                             <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalAuth">
+                                <i class="bi bi-box-arrow-in-right me-1" aria-hidden="true"></i>
                                 Ingresar
                             </button>
                         </div>
@@ -28,7 +39,10 @@
                                  class="rounded-circle border"
                                  style="width: 32px; height: 32px; object-fit: cover;">
                             <span id="nombreUsuarioLogueado" class="fw-semibold small"></span>
-                            <button id="btnLogout" class="btn btn-outline-secondary btn-sm">Salir</button>
+                            <button id="btnLogout" class="btn btn-outline-secondary btn-sm">
+                                <i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i>
+                                Salir
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -40,16 +54,16 @@
                 <aside id="sidebarMenu" class="col-12 col-md-3 col-lg-2 bg-body-tertiary border-end p-3 d-none">
                     <div class="list-group list-group-flush gap-1">
                         <a class="list-group-item list-group-item-action rounded active" href="#" data-vista="catalogo">
-                            Catálogo
+                            <i class="bi bi-grid me-2" aria-hidden="true"></i>Catálogo
                         </a>
                         <a class="list-group-item list-group-item-action rounded" href="#" data-vista="admin">
-                            Alta / Gestión
+                            <i class="bi bi-sliders me-2" aria-hidden="true"></i>Alta / Gestión
                         </a>
                         <a class="list-group-item list-group-item-action rounded" href="#" data-vista="historial">
-                            Mis compras
+                            <i class="bi bi-bag-check me-2" aria-hidden="true"></i>Mis compras
                         </a>
                         <a class="list-group-item list-group-item-action rounded d-none" href="#" data-vista="perfil">
-                            Mi perfil
+                            <i class="bi bi-person-circle me-2" aria-hidden="true"></i>Mi perfil
                         </a>
                     </div>
                 </aside>
@@ -64,7 +78,7 @@
                                 <div class="row align-items-center g-3">
                                     <div class="col-lg-8">
                                         <span class="badge text-bg-primary-subtle text-primary border border-primary-subtle mb-2">
-                                            Tienda online
+                                            <i class="bi bi-shop me-1" aria-hidden="true"></i>Tienda online
                                         </span>
                                         <h1 class="h3 fw-bold mb-1">Explorá el catálogo de Gui-Comercio</h1>
                                         <p class="text-muted mb-0">
@@ -96,12 +110,15 @@
                                             <input type="number" class="form-control" id="filtroPrecioMax" min="0" step="0.01" placeholder="Sin tope">
                                         </div>
                                         <div class="col-md-1 d-grid gap-1">
-                                            <button class="btn btn-dark" id="btnFiltrar">Ir</button>
+                                            <button class="btn btn-dark" id="btnFiltrar" title="Buscar">
+                                                <i class="bi bi-search" aria-hidden="true"></i>
+                                                <span class="d-md-none ms-1">Ir</span>
+                                            </button>
                                         </div>
                                     </div>
                                     <div class="d-flex justify-content-end mt-2">
                                         <button type="button" class="btn btn-link btn-sm text-decoration-none p-0 text-secondary" id="btnLimpiarFiltros">
-                                            Limpiar filtros
+                                            <i class="bi bi-x-circle me-1" aria-hidden="true"></i>Limpiar filtros
                                         </button>
                                     </div>
                                 </div>
@@ -115,7 +132,9 @@
                             <div class="row g-4">
                                 <div class="col-lg-5">
                                     <div class="card p-3 mb-4">
-                                        <h4 class="h5 mb-3">Nueva categoría</h4>
+                                        <h4 class="h5 mb-3">
+                                            <i class="bi bi-folder-plus me-2 text-secondary" aria-hidden="true"></i>Nueva categoría
+                                        </h4>
                                         <form id="formCategoria" class="d-flex gap-2">
                                             <input type="text" class="form-control" id="nombreCategoria" placeholder="Nombre de categoría" required>
                                             <button type="submit" class="btn btn-secondary">Crear</button>
@@ -123,7 +142,9 @@
                                     </div>
 
                                     <div class="card p-3">
-                                        <h4 class="h5 mb-3">Alta de producto</h4>
+                                        <h4 class="h5 mb-3">
+                                            <i class="bi bi-plus-circle me-2 text-primary" aria-hidden="true"></i>Alta de producto
+                                        </h4>
                                         <form id="formProducto" class="d-grid gap-3">
                                             <input type="text" class="form-control" id="prodNombre" placeholder="Nombre" required>
                                             <textarea class="form-control" id="prodDescripcion" rows="2" placeholder="Descripción" required></textarea>
@@ -142,14 +163,18 @@
                                                 <label class="form-label small text-muted mb-1" for="prodImagenArchivo">Imagen del producto (opcional)</label>
                                                 <input type="file" class="form-control form-control-sm" id="prodImagenArchivo" accept="image/*">
                                             </div>
-                                            <button type="submit" class="btn btn-primary">Guardar producto</button>
+                                            <button type="submit" class="btn btn-primary">
+                                                <i class="bi bi-check-lg me-1" aria-hidden="true"></i>Guardar producto
+                                            </button>
                                         </form>
                                     </div>
                                 </div>
 
                                 <div class="col-lg-7">
                                     <div class="card p-3">
-                                        <h4 class="h5 mb-3">Productos cargados</h4>
+                                        <h4 class="h5 mb-3">
+                                            <i class="bi bi-box-seam me-2 text-secondary" aria-hidden="true"></i>Productos cargados
+                                        </h4>
                                         <div class="table-responsive">
                                             <table class="table table-sm align-middle">
                                                 <thead>
@@ -172,7 +197,9 @@
                             <div id="seccionPedidosAdmin" class="mt-5 pt-4 border-top">
                                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                                     <div>
-                                        <h4 class="h5 mb-0">Pedidos de clientes y envíos</h4>
+                                        <h4 class="h5 mb-0">
+                                            <i class="bi bi-truck me-2 text-primary" aria-hidden="true"></i>Pedidos de clientes y envíos
+                                        </h4>
                                         <small class="text-muted">Revisá compras aprobadas, domicilio de entrega y marcá los envíos realizados.</small>
                                     </div>
                                     <div class="d-flex align-items-center gap-2">
@@ -183,7 +210,7 @@
                                             <option value="RECHAZADO">Rechazados</option>
                                         </select>
                                         <button type="button" class="btn btn-sm btn-outline-secondary" id="btnRefrescarVentasAdmin">
-                                            Actualizar
+                                            <i class="bi bi-arrow-clockwise me-1" aria-hidden="true"></i>Actualizar
                                         </button>
                                     </div>
                                 </div>
@@ -193,7 +220,9 @@
 
                         <!-- Vista Historial -->
                         <section id="vistaHistorial" class="d-none">
-                            <h3 class="h4 mb-3">Historial de compras</h3>
+                            <h3 class="h4 mb-3">
+                                <i class="bi bi-receipt me-2 text-primary" aria-hidden="true"></i>Historial de compras
+                            </h3>
                             <div id="contenedorHistorial" class="d-grid gap-3"></div>
                         </section>
 
@@ -202,7 +231,17 @@
                             <div class="row justify-content-center">
                                 <div class="col-md-9 col-lg-7">
                                     <div class="card p-4 shadow-sm">
-                                        <h3 class="h4 mb-3">Configuración de perfil</h3>
+                                        <h3 class="h4 mb-3">
+                                            <i class="bi bi-person-gear me-2 text-primary" aria-hidden="true"></i>Configuración de perfil
+                                        </h3>
+
+                                        <div class="alert alert-info d-flex align-items-start gap-2 small py-2 mb-3" role="note">
+                                            <i class="bi bi-truck mt-1 flex-shrink-0" aria-hidden="true"></i>
+                                            <div>
+                                                <strong>Datos para envíos:</strong> completá tu dirección, teléfono, ciudad, provincia y código postal para tener listos tus datos de entrega al comprar.
+                                            </div>
+                                        </div>
+
                                         <div class="d-flex flex-column flex-sm-row align-items-center gap-3 mb-4 p-3 bg-light rounded border">
                                             <img id="perfilAvatarPreview"
                                                  src=""
@@ -254,7 +293,9 @@
                                             </div>
 
                                             <hr class="my-1">
-                                            <div class="small fw-semibold text-muted">Datos de envío / domicilio</div>
+                                            <div class="small fw-semibold text-muted">
+                                                <i class="bi bi-geo-alt me-1" aria-hidden="true"></i>Datos de envío / domicilio
+                                            </div>
 
                                             <div class="row g-2">
                                                 <div class="col-sm-8">
@@ -294,7 +335,9 @@
                                             </div>
 
                                             <div class="d-flex justify-content-end mt-2">
-                                                <button type="submit" class="btn btn-primary">Guardar cambios</button>
+                                                <button type="submit" class="btn btn-primary">
+                                                    <i class="bi bi-floppy me-1" aria-hidden="true"></i>Guardar cambios
+                                                </button>
                                             </div>
                                         </form>
                                     </div>
@@ -393,15 +436,21 @@
             <div class="modal-dialog modal-lg">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title">Tu carrito</h5>
+                        <h5 class="modal-title">
+                            <i class="bi bi-cart3 me-2 text-primary" aria-hidden="true"></i>Tu carrito
+                        </h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                     </div>
                     <div class="modal-body" id="cuerpoCarrito"></div>
                     <div class="modal-footer justify-content-between">
                         <strong>Total: $<span id="totalCarrito">0.00</span></strong>
                         <div class="d-flex gap-2">
-                            <button type="button" class="btn btn-outline-danger btn-sm" id="btnVaciarCarrito">Vaciar</button>
-                            <button type="button" class="btn btn-success" id="btnFinalizarCompra">Finalizar compra</button>
+                            <button type="button" class="btn btn-outline-danger btn-sm" id="btnVaciarCarrito">
+                                <i class="bi bi-trash3 me-1" aria-hidden="true"></i>Vaciar
+                            </button>
+                            <button type="button" class="btn btn-success" id="btnFinalizarCompra">
+                                <i class="bi bi-credit-card me-1" aria-hidden="true"></i>Finalizar compra
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -410,20 +459,33 @@
 
         <!-- Modal Auth -->
         <div class="modal fade" id="modalAuth" tabindex="-1">
-            <div class="modal-dialog">
+            <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title">Cuenta de usuario</h5>
+                    <div class="modal-header border-0 pb-0">
                         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                     </div>
-                    <div class="modal-body">
+                    <div class="modal-body pt-1">
+                        <div class="text-center mb-3">
+                            <img src="img/logo-login.png"
+                                 alt="Logo Gui-Comercio"
+                                 height="60"
+                                 class="mb-2 object-fit-contain"
+                                 onerror="this.style.display='none';">
+                            <h5 class="fw-bold mb-1">Gui-Comercio</h5>
+                            <p class="text-muted small mb-0">Ingresá a tu cuenta o creá una para comprar</p>
+                        </div>
+
                         <div id="alertaAuth" class="alert alert-danger d-none py-2 small" role="alert"></div>
-                        <ul class="nav nav-tabs mb-3" role="tablist">
+                        <ul class="nav nav-tabs nav-fill mb-3" role="tablist">
                             <li class="nav-item">
-                                <button class="nav-link active" id="tabBtnLogin" data-bs-toggle="tab" data-bs-target="#tabLogin">Iniciar sesión</button>
+                                <button class="nav-link active" id="tabBtnLogin" data-bs-toggle="tab" data-bs-target="#tabLogin">
+                                    <i class="bi bi-box-arrow-in-right me-1" aria-hidden="true"></i>Iniciar sesión
+                                </button>
                             </li>
                             <li class="nav-item">
-                                <button class="nav-link" id="tabBtnRegistro" data-bs-toggle="tab" data-bs-target="#tabRegistro">Registrarse</button>
+                                <button class="nav-link" id="tabBtnRegistro" data-bs-toggle="tab" data-bs-target="#tabRegistro">
+                                    <i class="bi bi-person-plus me-1" aria-hidden="true"></i>Registrarse
+                                </button>
                             </li>
                         </ul>
                         <div class="tab-content">
@@ -431,16 +493,26 @@
                                 <form id="formLogin" class="d-grid gap-3">
                                     <input type="email" class="form-control" id="loginEmail" placeholder="Email" required>
                                     <input type="password" class="form-control" id="loginPassword" placeholder="Contraseña" required>
-                                    <button type="submit" class="btn btn-primary">Entrar</button>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="bi bi-box-arrow-in-right me-1" aria-hidden="true"></i>Entrar
+                                    </button>
                                 </form>
                             </div>
                             <div class="tab-pane fade" id="tabRegistro">
+                                <div class="alert alert-warning d-flex align-items-start gap-2 py-2 px-3 small mb-3" role="note">
+                                    <i class="bi bi-info-circle-fill mt-1 flex-shrink-0" aria-hidden="true"></i>
+                                    <div>
+                                        Al registrarte solo cargás apellido, nombre, email y contraseña. Después de crear tu cuenta, recordá completar tus <strong>datos de envío</strong> (dirección, teléfono, ciudad, provincia y código postal) en <strong>Mi perfil</strong>.
+                                    </div>
+                                </div>
                                 <form id="formRegistro" class="d-grid gap-3">
                                     <input type="text" class="form-control" id="regApellido" placeholder="Apellido completo" required>
                                     <input type="text" class="form-control" id="regNombre" placeholder="Nombre completo" required>
                                     <input type="email" class="form-control" id="regEmail" placeholder="Email" required>
                                     <input type="password" class="form-control" id="regPassword" placeholder="Contraseña (mín. 6 caracteres)" minlength="6" required>
-                                    <button type="submit" class="btn btn-success">Crear cuenta</button>
+                                    <button type="submit" class="btn btn-success">
+                                        <i class="bi bi-person-check me-1" aria-hidden="true"></i>Crear cuenta
+                                    </button>
                                 </form>
                             </div>
                         </div>
