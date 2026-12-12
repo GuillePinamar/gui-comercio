@@ -4,6 +4,7 @@ import comercio.ecomercio.config.AutorizacionHelper;
 import comercio.ecomercio.dto.ProductoRequest;
 import comercio.ecomercio.dto.ProductoResponse;
 import comercio.ecomercio.exception.Excepciones;
+import comercio.ecomercio.service.CloudinaryService;
 import comercio.ecomercio.service.ProductoService;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
@@ -38,10 +39,12 @@ public class ProductoController {
 
     private final ProductoService productoServicio;
     private final AutorizacionHelper autorizacionHelper;
+    private final CloudinaryService cloudinaryServicio;
 
-    public ProductoController(ProductoService productoServicio, AutorizacionHelper autorizacionHelper) {
+    public ProductoController(ProductoService productoServicio, AutorizacionHelper autorizacionHelper, CloudinaryService cloudinaryServicio) {
         this.productoServicio = productoServicio;
         this.autorizacionHelper = autorizacionHelper;
+        this.cloudinaryServicio = cloudinaryServicio;
     }
 
     @GetMapping
@@ -118,7 +121,7 @@ public class ProductoController {
             throw new Excepciones("No se pudo guardar la imagen en el servidor.");
         }
 
-        String urlPublica = "/uploads/productos/" + nombreArchivo;
+        String urlPublica = cloudinaryServicio.subirImagenProducto(archivo);
         return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("imagenUrl", urlPublica));
     }
 
