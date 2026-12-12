@@ -1,4 +1,3 @@
-
 package comercio.ecomercio.service;
 
 import comercio.ecomercio.dto.CompraResponse;
@@ -53,8 +52,17 @@ public class CompraService {
             throw new Excepciones("El carrito está vacío.");
         }
 
+        String metodoPago = (request.metodoPago() == null || request.metodoPago().isBlank())
+                ? "MERCADO_PAGO"
+                : request.metodoPago().trim().toUpperCase();
+
+        if (!List.of("MERCADO_PAGO", "TRANSFERENCIA").contains(metodoPago)) {
+            throw new Excepciones("Método de pago no válido: " + request.metodoPago());
+        }
+
         Compra compra = new Compra();
         compra.setUsuario(usuario);
+        compra.setMetodoPago(metodoPago);
         compra.setEstado("PENDIENTE");
         compra.setEstadoEnvio("PENDIENTE_ENVIO");
 
@@ -93,6 +101,10 @@ public class CompraService {
         compra.setTotal(total);
 
         Compra guardada = compraRepositorio.save(compra);
+
+        if ("TRANSFERENCIA".equals(metodoPago)) {
+            return mapearAResponse(guardada, null);
+        }
 
         MercadoPagoService.PreferenciaCreada pref = mercadoPagoServicio.crearPreferencia(guardada);
         guardada.setPreferenceId(pref.id());
@@ -143,6 +155,29 @@ public class CompraService {
         compra.setEstadoEnvio(normalizado);
         Compra guardada = compraRepositorio.save(compra);
         return mapearAVendedorResponse(guardada);
+    }
+
+    @Transactional
+    public CompraVendedorResponse actualizarEstadoPagoAdmin(Long compraId, Long idUsuario, String nuevoEstado) {
+        Usuario solicitante = authServicio.obtenerEntidadPorId(idUsuario);
+        if (!"ADMIN".equalsIgnoreCase(solicitante.getRol())) {
+            throw new Excepciones("Solo un administrador puede aprobar o rechazar pagos.");
+        }
+
+        Compra compra = compraRepositorio.findById(compraId)
+                .orElseThrow(() -> new Excepciones("Compra no encontrada con ID: " + compraId));
+
+        String estadoNormalizado = nuevoEstado == null ? "" : nuevoEstado.trim().toUpperCase();
+        if (!List.of("APROBADO", "RECHAZADO").contains(estadoNormalizado)) {
+            throw new Excepciones("Estado no válido: " + nuevoEstado);
+        }
+
+        if (!"PENDIENTE".equalsIgnoreCase(compra.getEstado())) {
+            throw new Excepciones("Solo se pueden gestionar compras en estado PENDIENTE.");
+        }
+
+        aplicarCambioEstado(compra, estadoNormalizado, null);
+        return mapearAVendedorResponse(compra);
     }
 
     @Transactional
@@ -241,9 +276,12 @@ public class CompraService {
 
     private String mapearEstadoMercadoPago(String estadoMp) {
         return switch (estadoMp.trim().toLowerCase()) {
-            case "approved" -> "APROBADO";
-            case "rejected", "cancelled" -> "RECHAZADO";
-            default -> "PENDIENTE";
+            case "approved" ->
+                "APROBADO";
+            case "rejected", "cancelled" ->
+                "RECHAZADO";
+            default ->
+                "PENDIENTE";
         };
     }
 
@@ -266,12 +304,15 @@ public class CompraService {
                 ? c.getFechaCreacion().format(FORMATO_FECHA)
                 : "";
 
+        String metodoPagoResp = c.getMetodoPago() != null ? c.getMetodoPago() : "MERCADO_PAGO";
+
         return new CompraResponse(
                 c.getIdCompra(),
                 c.getUsuario().getIdUsuario(),
                 c.getUsuario().getNombre(),
                 fechaFormateada,
                 c.getEstado(),
+                metodoPagoResp,
                 c.getTotal(),
                 c.getPreferenceId(),
                 urlPago,
@@ -298,6 +339,8 @@ public class CompraService {
                 ? c.getFechaCreacion().format(FORMATO_FECHA)
                 : "";
 
+        String metodoPagoResp = c.getMetodoPago() != null ? c.getMetodoPago() : "MERCADO_PAGO";
+
         Usuario comprador = c.getUsuario();
 
         return new CompraVendedorResponse(
@@ -314,6 +357,7 @@ public class CompraService {
                 fechaFormateada,
                 c.getEstado(),
                 c.getEstadoEnvio() != null ? c.getEstadoEnvio() : "PENDIENTE_ENVIO",
+                metodoPagoResp,
                 c.getMpPaymentId(),
                 c.getTotal(),
                 itemsResp

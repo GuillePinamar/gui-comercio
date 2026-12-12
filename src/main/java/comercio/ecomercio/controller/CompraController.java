@@ -83,6 +83,15 @@ public class CompraController {
         return ResponseEntity.ok(compraServicio.actualizarEstado(id, idUsuario, estado));
     }
 
+    @PatchMapping("/admin/{compraId}/pago")
+    public ResponseEntity<CompraVendedorResponse> actualizarPagoAdmin(
+            @PathVariable Long compraId,
+            @RequestParam(name = "estado") String estado,
+            HttpSession session) {
+        Long idUsuario = exigirUsuarioId(session);
+        return ResponseEntity.ok(compraServicio.actualizarEstadoPagoAdmin(compraId, idUsuario, estado));
+    }
+
     @GetMapping("/admin")
     public ResponseEntity<List<CompraVendedorResponse>> listarComprasVendedor(
             @RequestParam(name = "estado", required = false, defaultValue = "APROBADO") String estado,

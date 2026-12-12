@@ -12,6 +12,43 @@ const API = {
 const CARRITO_KEY = "gui_comercio_carrito";
 const SIN_IMAGEN_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='220' viewBox='0 0 400 220'%3E%3Crect width='400' height='220' fill='%23eef1f4'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%236c757d' font-family='sans-serif' font-size='16'%3ESin imagen%3C/text%3E%3C/svg%3E";
 
+const DATOS_TRANSFERENCIA = {
+    titular: "Sosa Guillermo",
+    banco: "Banco Provincia",
+    alias: "TU.ALIAS.AQUI",
+    cbu: "0000000000000000000000"
+};
+
+function htmlDatosTransferencia(idCompra = null) {
+    const refCompra = idCompra
+            ? ` indicando <strong>Compra #${idCompra}</strong>`
+            : " indicando tu número de compra";
+
+    return `
+        <div class="alert alert-light border mt-2 mb-0 small">
+            <div class="fw-semibold mb-1">
+                <i class="bi bi-bank2 me-1 text-primary" aria-hidden="true"></i>Datos para realizar la transferencia
+            </div>
+            <ul class="list-unstyled mb-2">
+                <li><strong>Titular:</strong> ${DATOS_TRANSFERENCIA.titular}</li>
+                <li><strong>Banco / Billetera:</strong> ${DATOS_TRANSFERENCIA.banco}</li>
+                <li><strong>Alias:</strong> <span class="user-select-all fw-semibold">${DATOS_TRANSFERENCIA.alias}</span></li>
+                <li><strong>CBU / CVU:</strong> <span class="user-select-all">${DATOS_TRANSFERENCIA.cbu}</span></li>
+            </ul>
+            <div class="text-muted">
+                Enviá el comprobante por WhatsApp o email${refCompra} para que podamos aprobar el pago y despachar el pedido.
+            </div>
+        </div>
+    `;
+}
+
+function renderizarInfoTransferencia() {
+    const cont = document.getElementById("infoTransferencia");
+    if (!cont)
+        return;
+    cont.innerHTML = htmlDatosTransferencia(null);
+}
+
 const estado = {
     usuario: null,
     productos: [],
@@ -35,11 +72,11 @@ function cargarCarrito() {
     try {
         const crudo = JSON.parse(localStorage.getItem(CARRITO_KEY)) || [];
         return crudo.map((item) => ({
-            ...item,
-            idProducto: Number(item.idProducto),
-            precio: Number(item.precio),
-            cantidad: Number(item.cantidad) || 1
-        }));
+                ...item,
+                idProducto: Number(item.idProducto),
+                precio: Number(item.precio),
+                cantidad: Number(item.cantidad) || 1
+            }));
     } catch {
         return [];
     }
@@ -73,7 +110,7 @@ function mostrarAlerta(mensaje, tipo = "info", ms = 4000) {
         timerAlertaGlobal = setTimeout(() => {
             ocultarAlerta();
         }, ms);
-    }
+}
 }
 
 function ocultarAlerta() {
@@ -107,7 +144,7 @@ function mostrarAlertaAuth(mensaje, tipo = "danger", ms = 4500) {
         timerAlertaAuth = setTimeout(() => {
             ocultarAlertaAuth();
         }, ms);
-    }
+}
 }
 
 function ocultarAlertaAuth() {
@@ -535,11 +572,11 @@ function renderizarTablaAdmin() {
     tbody.innerHTML = estado.productos.map((p) => {
         const stockActual = p.stock ?? p.cantidad ?? 0;
         const accionesHtml = admin
-            ? `
+                ? `
                 <button class="btn btn-outline-primary btn-sm me-1" onclick="abrirModalEditarProducto(${p.idProducto})">Modificar</button>
                 <button class="btn btn-outline-danger btn-sm" onclick="eliminarProducto(${p.idProducto})">Eliminar</button>
               `
-            : `<span class="text-muted small">Solo lectura</span>`;
+                : `<span class="text-muted small">Solo lectura</span>`;
 
         return `
             <tr>
@@ -613,6 +650,12 @@ async function cargarVentasVendedor() {
         }
 
         contenedor.innerHTML = ventas.map((v) => {
+            const metodoPago = String(v.metodoPago || "MERCADO_PAGO").toUpperCase();
+            const esTransferencia = metodoPago === "TRANSFERENCIA";
+            const etiquetaMetodo = esTransferencia ? "Transferencia bancaria" : "Mercado Pago";
+            const badgeMetodo = esTransferencia ? "bg-dark" : "bg-primary";
+            const esTransferenciaPendiente = String(v.estado || "").toUpperCase() === "PENDIENTE" && esTransferencia;
+
             const estadoEnvio = String(v.estadoEnvio || "PENDIENTE_ENVIO").toUpperCase();
             const yaEnviado = estadoEnvio === "ENVIADO";
             const badgeEnvio = yaEnviado ? "bg-success" : "bg-info text-dark";
@@ -625,6 +668,7 @@ async function cargarVentasVendedor() {
                         <div>
                             <strong>Compra #${v.idCompra}</strong>
                             <span class="badge ${badgeEstadoCompra(v.estado)} ms-1">${v.estado}</span>
+                            <span class="badge ${badgeMetodo} ms-1">${etiquetaMetodo}</span>
                             <span class="badge ${badgeEnvio} ms-1">${textoEnvio}</span>
                         </div>
                         <div class="small text-muted">
@@ -647,13 +691,27 @@ async function cargarVentasVendedor() {
                         `).join("")}
                     </ul>
 
-                    ${puedeMarcarEnviado ? `
-                        <div class="d-flex justify-content-end">
-                            <button type="button"
-                                    class="btn btn-sm btn-success btn-marcar-enviado"
-                                    data-compra-id="${v.idCompra}">
-                                Marcar como enviado
-                            </button>
+                    ${(esTransferenciaPendiente || puedeMarcarEnviado) ? `
+                        <div class="d-flex flex-wrap justify-content-end gap-2">
+                            ${esTransferenciaPendiente ? `
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-danger"
+                                        onclick="gestionarPagoTransferencia(${v.idCompra}, 'RECHAZADO')">
+                                    Rechazar
+                                </button>
+                                <button type="button"
+                                        class="btn btn-sm btn-primary"
+                                        onclick="gestionarPagoTransferencia(${v.idCompra}, 'APROBADO')">
+                                    Aprobar pago
+                                </button>
+                            ` : ""}
+                            ${puedeMarcarEnviado ? `
+                                <button type="button"
+                                        class="btn btn-sm btn-success btn-marcar-enviado"
+                                        data-compra-id="${v.idCompra}">
+                                    Marcar como enviado
+                                </button>
+                            ` : ""}
                         </div>
                     ` : ""}
                 </div>
@@ -766,6 +824,15 @@ function cambiarCantidadCarrito(idProducto, delta) {
 }
 
 function renderizarCarrito() {
+    // Al inicio de renderizarCarrito(), si !estado.carrito.length:
+    const bloquePago = document.getElementById("bloqueMetodoPago");
+    if (bloquePago)
+        bloquePago.classList.add("d-none");
+
+// Y cuando sí hay productos en estado.carrito, antes de cerrar renderizarCarrito():
+    if (bloquePago)
+        bloquePago.classList.remove("d-none");
+
     const cuerpo = document.getElementById("cuerpoCarrito");
     const totalSpan = document.getElementById("totalCarrito");
 
@@ -789,11 +856,11 @@ function renderizarCarrito() {
             </thead>
             <tbody>
                 ${estado.carrito.map((item, idx) => {
-                    const cantNum = Number(item.cantidad) || 1;
-                    const precioNum = Number(item.precio) || 0;
-                    const sub = precioNum * cantNum;
-                    total += sub;
-                    return `
+        const cantNum = Number(item.cantidad) || 1;
+        const precioNum = Number(item.precio) || 0;
+        const sub = precioNum * cantNum;
+        total += sub;
+        return `
                         <tr>
                             <td>${item.nombre}</td>
                             <td>$${precioNum.toFixed(2)}</td>
@@ -813,7 +880,7 @@ function renderizarCarrito() {
                             </td>
                         </tr>
                     `;
-                }).join("")}
+    }).join("")}
             </tbody>
         </table>
     `;
@@ -837,11 +904,14 @@ async function finalizarCompra() {
     if (!estado.carrito.length)
         return;
 
+    const metodoPago = document.querySelector('input[name="metodoPago"]:checked')?.value || "MERCADO_PAGO";
+
     const payload = {
+        metodoPago,
         items: estado.carrito.map((i) => ({
-            idProducto: Number(i.idProducto),
-            cantidad: Number(i.cantidad)
-        }))
+                idProducto: Number(i.idProducto),
+                cantidad: Number(i.cantidad)
+            }))
     };
 
     try {
@@ -854,10 +924,13 @@ async function finalizarCompra() {
         modalCarrito.hide();
         await cargarProductos();
 
-        if (compra.urlPago) {
+        if (metodoPago === "MERCADO_PAGO" && compra.urlPago) {
             window.location.href = compra.urlPago;
         } else {
-            mostrarAlerta(`Compra #${compra.idCompra} registrada en estado ${compra.estado}.`, "success");
+            const msgExtra = metodoPago === "TRANSFERENCIA"
+                    ? " Recordá enviar el comprobante por WhatsApp o email para aprobar el envío."
+                    : "";
+            mostrarAlerta(`Compra #${compra.idCompra} registrada (${compra.estado}).${msgExtra}`, "success", 7000);
             cambiarVista("historial");
         }
     } catch (err) {
@@ -909,32 +982,44 @@ async function cargarHistorial() {
             contenedor.innerHTML = `<p class="text-muted">Todavía no realizaste compras.</p>`;
             return;
         }
-        contenedor.innerHTML = compras.map((c) => `
-            <div class="card p-3">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                    <strong>Compra #${c.idCompra}</strong>
-                    <span class="badge ${badgeEstadoCompra(c.estado)}">${c.estado}</span>
-                </div>
-                <div class="small text-muted mb-2">Fecha: ${c.fechaCreacion} · Total: $${Number(c.total).toFixed(2)}</div>
-                <ul class="list-group list-group-flush mb-3">
-                    ${c.items.map((d) => `
-                        <li class="list-group-item px-0 py-1 d-flex justify-content-between">
-                            <span>${d.nombreProducto} x ${d.cantidad}</span>
-                            <span>$${Number(d.subtotal).toFixed(2)}</span>
-                        </li>
-                    `).join("")}
-                </ul>
-                ${c.estado === "PENDIENTE" ? `
-                    <div class="d-flex justify-content-end">
-                        <button type="button"
-                                class="btn btn-sm btn-primary btn-reintentar-pago"
-                                data-compra-id="${c.idCompra}">
-                            Reintentar pago
-                        </button>
+        contenedor.innerHTML = compras.map((c) => {
+            const metodoPago = String(c.metodoPago || "MERCADO_PAGO").toUpperCase();
+            const esTransferencia = metodoPago === "TRANSFERENCIA";
+            const etiquetaMetodo = esTransferencia ? "Transferencia bancaria" : "Mercado Pago";
+            const badgeMetodo = esTransferencia ? "bg-dark" : "bg-primary";
+            const esPendiente = String(c.estado || "").toUpperCase() === "PENDIENTE";
+
+            return `
+                <div class="card p-3">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div>
+                            <strong>Compra #${c.idCompra}</strong>
+                            <span class="badge ${badgeMetodo} ms-1">${etiquetaMetodo}</span>
+                        </div>
+                        <span class="badge ${badgeEstadoCompra(c.estado)}">${c.estado}</span>
                     </div>
-                ` : ""}
-            </div>
-        `).join("");
+                    <div class="small text-muted mb-2">Fecha: ${c.fechaCreacion} · Total: $${Number(c.total).toFixed(2)}</div>
+                    <ul class="list-group list-group-flush mb-3">
+                        ${c.items.map((d) => `
+                            <li class="list-group-item px-0 py-1 d-flex justify-content-between">
+                                <span>${d.nombreProducto} x ${d.cantidad}</span>
+                                <span>$${Number(d.subtotal).toFixed(2)}</span>
+                            </li>
+                        `).join("")}
+                    </ul>
+                    ${esPendiente && esTransferencia ? htmlDatosTransferencia(c.idCompra) : ""}
+                    ${esPendiente && !esTransferencia ? `
+                        <div class="d-flex justify-content-end">
+                            <button type="button"
+                                    class="btn btn-sm btn-primary btn-reintentar-pago"
+                                    data-compra-id="${c.idCompra}">
+                                Reintentar pago
+                            </button>
+                        </div>
+                    ` : ""}
+                </div>
+            `;
+        }).join("");
 
         contenedor.querySelectorAll(".btn-reintentar-pago").forEach((btn) => {
             btn.addEventListener("click", () => {
@@ -950,7 +1035,7 @@ async function eliminarProducto(id) {
     if (!esAdmin())
         return;
     try {
-        await peticion(`${API.productos}/${id}`, { method: "DELETE" });
+        await peticion(`${API.productos}/${id}`, {method: "DELETE"});
         await cargarProductos();
         mostrarAlerta("Producto eliminado.", "info");
     } catch (err) {
@@ -980,22 +1065,43 @@ async function manejarRetornoMercadoPago() {
 
     if (normalizado === "exitoso" || normalizado === "exito") {
         mostrarAlerta(
-            `Pago de la compra${refCompra} procesado. Si sigue pendiente, se actualizará en breve.`,
-            "success",
-            6000
-        );
+                `Pago de la compra${refCompra} procesado. Si sigue pendiente, se actualizará en breve.`,
+                "success",
+                6000
+                );
     } else if (normalizado === "pendiente") {
         mostrarAlerta(
-            `El pago de la compra${refCompra} quedó pendiente de acreditación.`,
-            "warning",
-            6000
-        );
+                `El pago de la compra${refCompra} quedó pendiente de acreditación.`,
+                "warning",
+                6000
+                );
     } else if (normalizado === "fallo" || normalizado === "fallido") {
         mostrarAlerta(
-            `El pago de la compra${refCompra} no se completó o fue rechazado.`,
-            "danger",
-            6000
-        );
+                `El pago de la compra${refCompra} no se completó o fue rechazado.`,
+                "danger",
+                6000
+                );
+    }
+}
+
+async function gestionarPagoTransferencia(idCompra, nuevoEstado) {
+    try {
+        const res = await fetch(`/api/compras/admin/${idCompra}/pago?estado=${encodeURIComponent(nuevoEstado)}`, {
+            method: "PATCH"
+        });
+        if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            throw new Error(err.message || err.error || "No se pudo actualizar el pago.");
+        }
+        mostrarAlerta(
+                nuevoEstado === "APROBADO"
+                ? `Pago de compra #${idCompra} aprobado. Ya podés despacharla.`
+                : `Compra #${idCompra} rechazada y stock restaurado.`,
+                "success"
+                );
+        await cargarVentasVendedor();
+    } catch (e) {
+        mostrarAlerta(e.message, "danger");
     }
 }
 
@@ -1029,7 +1135,7 @@ document.getElementById("formCategoria").addEventListener("submit", async (e) =>
     try {
         await peticion(API.categorias, {
             method: "POST",
-            body: JSON.stringify({ nombreCategoria: input.value.trim() })
+            body: JSON.stringify({nombreCategoria: input.value.trim()})
         });
         input.value = "";
         await cargarCategorias();
@@ -1152,15 +1258,23 @@ document.getElementById("formRegistro").addEventListener("submit", async (e) => 
 });
 
 document.getElementById("btnLogout").addEventListener("click", async () => {
-    await peticion(API.logout, { method: "POST" });
+    await peticion(API.logout, {method: "POST"});
     estado.usuario = null;
     renderizarUsuario();
     cambiarVista("catalogo");
     mostrarAlerta("Sesión cerrada.", "info");
 });
 
+document.querySelectorAll('input[name="metodoPago"]').forEach((radio) => {
+    radio.addEventListener("change", () => {
+        const esTransf = document.getElementById("pagoTransferencia")?.checked;
+        document.getElementById("infoTransferencia")?.classList.toggle("d-none", !esTransf);
+    });
+});
+
 (async function init() {
     actualizarBadgeCarrito();
+    renderizarInfoTransferencia();
     await verificarSesion();
     await cargarCategorias();
     await cargarProductos();

@@ -47,4 +47,7 @@ public class Compra {
 
     @Column(name = "estado_envio", nullable = false)
     private String estadoEnvio = "PENDIENTE_ENVIO";
+
+    @Column(name = "metodo_pago", nullable = false, length = 30)
+    private String metodoPago = "MERCADO_PAGO";
 }

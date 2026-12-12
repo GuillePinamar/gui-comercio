@@ -9,6 +9,7 @@ public record CompraResponse(
         String nombreUsuario,
         String fechaCreacion,
         String estado,
+        String metodoPago,
         BigDecimal total,
         String preferenceId,
         String urlPago,

@@ -17,6 +17,7 @@ public record CompraVendedorResponse(
         String fechaCreacion,
         String estado,
         String estadoEnvio,
+        String metodoPago,
         Long mpPaymentId,
         BigDecimal total,
         List<ItemVendedorResponse> items) {
