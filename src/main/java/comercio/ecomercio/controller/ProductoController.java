@@ -8,16 +8,10 @@ import comercio.ecomercio.service.CloudinaryService;
 import comercio.ecomercio.service.ProductoService;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
-import java.io.IOException;
 import java.math.BigDecimal;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -41,7 +35,10 @@ public class ProductoController {
     private final AutorizacionHelper autorizacionHelper;
     private final CloudinaryService cloudinaryServicio;
 
-    public ProductoController(ProductoService productoServicio, AutorizacionHelper autorizacionHelper, CloudinaryService cloudinaryServicio) {
+    public ProductoController(
+            ProductoService productoServicio,
+            AutorizacionHelper autorizacionHelper,
+            CloudinaryService cloudinaryServicio) {
         this.productoServicio = productoServicio;
         this.autorizacionHelper = autorizacionHelper;
         this.cloudinaryServicio = cloudinaryServicio;
@@ -69,7 +66,8 @@ public class ProductoController {
     }
 
     @PutMapping("/{id}")
-    public ProductoResponse actualizarProducto(@PathVariable Long id,
+    public ProductoResponse actualizarProducto(
+            @PathVariable Long id,
             @Valid @RequestBody ProductoRequest request,
             HttpSession session) {
         autorizacionHelper.exigirAdmin(session);
@@ -77,7 +75,7 @@ public class ProductoController {
     }
 
     @PostMapping(value = "/imagen", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity subirImagenProducto(
+    public ResponseEntity> subirImagenProducto(
             @RequestParam("archivo") MultipartFile archivo,
             HttpSession session) {
         autorizacionHelper.exigirAdmin(session);
@@ -94,31 +92,6 @@ public class ProductoController {
         long maxBytes = 5L * 1024 * 1024; // 5 MB
         if (archivo.getSize() > maxBytes) {
             throw new Excepciones("La imagen no puede superar los 5 MB.");
-        }
-
-        String nombreOriginal = archivo.getOriginalFilename() != null
-                ? archivo.getOriginalFilename().toLowerCase(Locale.ROOT)
-                : "";
-        String extension = ".jpg";
-        for (String ext : List.of(".jpg", ".jpeg", ".png", ".webp", ".gif")) {
-            if (nombreOriginal.endsWith(ext)) {
-                extension = ext;
-                break;
-            }
-        }
-
-        String nombreArchivo = UUID.randomUUID() + extension;
-
-        try {
-            Path carpetaDestino = Paths.get("uploads", "productos").toAbsolutePath().normalize();
-            Files.createDirectories(carpetaDestino);
-            Path destino = carpetaDestino.resolve(nombreArchivo).normalize();
-            if (!destino.startsWith(carpetaDestino)) {
-                throw new Excepciones("Ruta de archivo no válida.");
-            }
-            Files.copy(archivo.getInputStream(), destino, StandardCopyOption.REPLACE_EXISTING);
-        } catch (IOException e) {
-            throw new Excepciones("No se pudo guardar la imagen en el servidor.");
         }
 
         String urlPublica = cloudinaryServicio.subirImagenProducto(archivo);
