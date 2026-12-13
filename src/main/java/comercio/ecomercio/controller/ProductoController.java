@@ -75,7 +75,9 @@ public class ProductoController {
     }
 
     @PostMapping(value = "/imagen", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity> subirImagenProducto(
+    public ResponseEntity
+
+    > subirImagenProducto(
             @RequestParam("archivo") MultipartFile archivo,
             HttpSession session) {
         autorizacionHelper.exigirAdmin(session);
