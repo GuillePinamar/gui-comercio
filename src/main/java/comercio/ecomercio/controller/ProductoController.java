@@ -5,6 +5,7 @@ import comercio.ecomercio.dto.ProductoRequest;
 import comercio.ecomercio.dto.ProductoResponse;
 import comercio.ecomercio.exception.Excepciones;
 import comercio.ecomercio.service.ProductoService;
+import comercio.ecomercio.service.ProductoService.ImagenTemporal;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import java.io.IOException;
@@ -58,6 +59,27 @@ public class ProductoController {
         return productoServicio.obtenerPorId(id);
     }
 
+    @GetMapping("/{id}/imagen")
+    public ResponseEntity<byte[]> obtenerImagenProducto(@PathVariable Long id) {
+        ImagenTemporal imagen = productoServicio.obtenerImagenPersistida(id);
+        if (imagen == null || imagen.bytes() == null || imagen.bytes().length == 0) {
+            return ResponseEntity.notFound().build();
+        }
+
+        MediaType mediaType = MediaType.APPLICATION_OCTET_STREAM;
+        if (imagen.contentType() != null && !imagen.contentType().isBlank()) {
+            try {
+                mediaType = MediaType.parseMediaType(imagen.contentType());
+            } catch (IllegalArgumentException ignored) {
+                mediaType = MediaType.IMAGE_JPEG;
+            }
+        }
+
+        return ResponseEntity.ok()
+                .contentType(mediaType)
+                .body(imagen.bytes());
+    }
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ProductoResponse crearProducto(@Valid @RequestBody ProductoRequest request, HttpSession session) {
@@ -66,7 +88,8 @@ public class ProductoController {
     }
 
     @PutMapping("/{id}")
-    public ProductoResponse actualizarProducto(@PathVariable Long id,
+    public ProductoResponse actualizarProducto(
+            @PathVariable Long id,
             @Valid @RequestBody ProductoRequest request,
             HttpSession session) {
         autorizacionHelper.exigirAdmin(session);
@@ -93,33 +116,13 @@ public class ProductoController {
             throw new Excepciones("La imagen no puede superar los 5 MB.");
         }
 
-        String nombreOriginal = archivo.getOriginalFilename() != null
-                ? archivo.getOriginalFilename().toLowerCase(Locale.ROOT)
-                : "";
-        String extension = ".jpg";
-        for (String ext : List.of(".jpg", ".jpeg", ".png", ".webp", ".gif")) {
-            if (nombreOriginal.endsWith(ext)) {
-                extension = ext;
-                break;
-            }
-        }
-
-        String nombreArchivo = UUID.randomUUID() + extension;
-
         try {
-            Path carpetaDestino = Paths.get("uploads", "productos").toAbsolutePath().normalize();
-            Files.createDirectories(carpetaDestino);
-            Path destino = carpetaDestino.resolve(nombreArchivo).normalize();
-            if (!destino.startsWith(carpetaDestino)) {
-                throw new Excepciones("Ruta de archivo no válida.");
-            }
-            Files.copy(archivo.getInputStream(), destino, StandardCopyOption.REPLACE_EXISTING);
+            String token = UUID.randomUUID().toString();
+            String urlTemporal = productoServicio.guardarImagenTemporal(token, archivo.getBytes(), contentType);
+            return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("imagenUrl", urlTemporal));
         } catch (IOException e) {
-            throw new Excepciones("No se pudo guardar la imagen en el servidor.");
+            throw new Excepciones("No se pudo procesar la imagen.");
         }
-
-        String urlPublica = "/uploads/productos/" + nombreArchivo;
-        return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("imagenUrl", urlPublica));
     }
 
     @DeleteMapping("/{id}")

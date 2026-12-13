@@ -31,6 +31,14 @@ public class Producto {
     @Column(name = "imagen_url", length = 500)
     private String imagenUrl;
 
+    @Lob
+    @Basic(fetch = FetchType.LAZY)
+    @Column(name = "imagen_bytes", columnDefinition = "LONGBLOB")
+    private byte[] imagenBytes;
+
+    @Column(name = "imagen_content_type", length = 100)
+    private String imagenContentType;
+
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "idcategoria")
     private Categoria categoria;
