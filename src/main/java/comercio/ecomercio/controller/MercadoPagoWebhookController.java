@@ -1,9 +1,10 @@
-
 package comercio.ecomercio.controller;
 
 import comercio.ecomercio.service.CompraService;
 import comercio.ecomercio.service.MercadoPagoService;
 import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -15,6 +16,8 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/webhooks")
 public class MercadoPagoWebhookController {
+
+    private static final Logger log = LoggerFactory.getLogger(MercadoPagoWebhookController.class);
 
     private final MercadoPagoService mercadoPagoService;
     private final CompraService compraService;
@@ -37,22 +40,37 @@ public class MercadoPagoWebhookController {
         String tipo = resolverTipo(typeQuery, topicQuery, body);
         String paymentId = resolverPaymentId(dataIdQuery, idQuery, body);
 
+        log.info("Webhook MP recibido -> tipo={}, paymentId={}, bodyKeys={}",
+                tipo, paymentId, body != null ? body.keySet() : null);
+
         if (!"payment".equalsIgnoreCase(tipo) || paymentId == null || paymentId.isBlank()) {
+            log.info("Webhook ignorado -> tipo no es 'payment' o falta paymentId");
             return ResponseEntity.ok().build();
         }
 
         try {
             MercadoPagoService.DetallePagoMercadoPago detalle = mercadoPagoService.consultarDetallePago(paymentId);
-            if (detalle != null && detalle.externalReference() != null && detalle.status() != null) {
+            if (detalle == null) {
+                log.warn("No se obtuvo detalle de pago en MP para paymentId={}", paymentId);
+                return ResponseEntity.ok().build();
+            }
+
+            log.info("Detalle pago MP -> paymentId={}, status={}, externalReference={}",
+                    detalle.paymentId(), detalle.status(), detalle.externalReference());
+
+            if (detalle.externalReference() != null && detalle.status() != null) {
                 Long compraId = Long.valueOf(detalle.externalReference().trim());
                 compraService.sincronizarEstadoDesdeMercadoPago(
                         compraId,
                         detalle.paymentId(),
                         detalle.status()
                 );
+            } else {
+                log.warn("Pago sin externalReference o status -> paymentId={}", paymentId);
             }
             return ResponseEntity.ok().build();
         } catch (Exception ex) {
+            log.error("Error procesando webhook MP para paymentId={}", paymentId, ex);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
@@ -89,3 +107,4 @@ public class MercadoPagoWebhookController {
         return null;
     }
 }
+

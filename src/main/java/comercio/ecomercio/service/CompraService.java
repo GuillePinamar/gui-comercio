@@ -17,6 +17,8 @@ import java.math.BigDecimal;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,6 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class CompraService {
 
     private static final DateTimeFormatter FORMATO_FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+    private static final Logger log = LoggerFactory.getLogger(CompraService.class);
 
     private final CompraRepository compraRepositorio;
     private final ProductoRepository productoRepositorio;
@@ -198,8 +201,22 @@ public class CompraService {
     }
 
     @Transactional
-    public void sincronizarEstadoDesdeMercadoPago(Long compraId, String estadoMercadoPago) {
-        sincronizarEstadoDesdeMercadoPago(compraId, null, estadoMercadoPago);
+    public void sincronizarEstadoDesdeMercadoPago(Long compraId, Long paymentId, String estadoMercadoPago) {
+        if (compraId == null || estadoMercadoPago == null || estadoMercadoPago.isBlank()) {
+            log.warn("Sincronización omitida -> compraId={}, estadoMp={}", compraId, estadoMercadoPago);
+            return;
+        }
+        Compra compra = compraRepositorio.findById(compraId).orElse(null);
+        if (compra == null) {
+            log.warn("Compra no encontrada en BD -> compraId={}, paymentId={}", compraId, paymentId);
+            return;
+        }
+
+        String estadoDestino = mapearEstadoMercadoPago(estadoMercadoPago);
+        log.info("Sincronizando compraId={} -> estadoActual={}, estadoMp={}, estadoDestino={}, mpPaymentId={}",
+                compraId, compra.getEstado(), estadoMercadoPago, estadoDestino, paymentId);
+
+        aplicarCambioEstado(compra, estadoDestino, paymentId);
     }
 
     @Transactional
