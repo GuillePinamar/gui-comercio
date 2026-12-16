@@ -201,6 +201,11 @@ public class CompraService {
     }
 
     @Transactional
+    public void sincronizarEstadoDesdeMercadoPago(Long compraId, String estadoMercadoPago) {
+        sincronizarEstadoDesdeMercadoPago(compraId, null, estadoMercadoPago);
+    }
+
+    @Transactional
     public void sincronizarEstadoDesdeMercadoPago(Long compraId, Long paymentId, String estadoMercadoPago) {
         if (compraId == null || estadoMercadoPago == null || estadoMercadoPago.isBlank()) {
             log.warn("Sincronización omitida -> compraId={}, estadoMp={}", compraId, estadoMercadoPago);
@@ -219,23 +224,6 @@ public class CompraService {
         aplicarCambioEstado(compra, estadoDestino, paymentId);
     }
 
-    @Transactional
-    public void sincronizarEstadoDesdeMercadoPago(Long compraId, Long paymentId, String estadoMercadoPago) {
-        if (compraId == null || estadoMercadoPago == null || estadoMercadoPago.isBlank()) {
-            return;
-        }
-        Compra compra = compraRepositorio.findById(compraId).orElse(null);
-        if (compra == null) {
-            return;
-        }
-
-        if (paymentId != null && !paymentId.equals(compra.getMpPaymentId())) {
-            compra.setMpPaymentId(paymentId);
-        }
-
-        String estadoDestino = mapearEstadoMercadoPago(estadoMercadoPago);
-        aplicarCambioEstado(compra, estadoDestino, paymentId);
-    }
 
     @Transactional
     public CompraResponse reintentarPago(Long compraId, Long idUsuario) {
