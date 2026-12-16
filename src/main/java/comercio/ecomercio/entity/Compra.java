@@ -3,6 +3,7 @@ package comercio.ecomercio.entity;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.*;
@@ -25,10 +26,16 @@ public class Compra {
     @ToString.Exclude
     private Usuario usuario;
 
-    @CreationTimestamp
     @Column(name = "fechacreacion", nullable = false, updatable = false)
     private LocalDateTime fechaCreacion;
-
+    
+    @PrePersist
+    protected void prePersist(){
+     if(this.fechaCreacion == null){
+         this.fechaCreacion = LocalDateTime.now(ZoneId.of("America/Argentina/Buenos_Aires"));
+     }   
+    }
+    
     @Column(name = "estado", nullable = false, length = 30)
     private String estado;
 
