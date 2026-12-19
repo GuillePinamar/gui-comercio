@@ -20,6 +20,7 @@ public record CompraVendedorResponse(
         String metodoPago,
         Long mpPaymentId,
         BigDecimal total,
-        List<ItemVendedorResponse> items) {
+        List<ItemVendedorResponse> items,
+        Long numeroOrden) {
 
 }

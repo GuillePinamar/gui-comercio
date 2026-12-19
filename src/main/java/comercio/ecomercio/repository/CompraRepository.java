@@ -37,6 +37,10 @@ public interface CompraRepository extends JpaRepository<Compra, Long> {
             WHERE UPPER(c.estado) = UPPER(:estado)
             ORDER BY c.idCompra DESC
             """)
+
+    @Query("SELECT COALESCE(MAX(c.numeroOrden), 0) FROM Compra c")
+    Long buscarMaxNumeroOrden();
+            
     List<Compra> buscarPorEstadoParaVendedor(@Param("estado") String estado);
 
     Optional<Compra> findByPreferenceId(String preferenceId);
@@ -44,4 +48,6 @@ public interface CompraRepository extends JpaRepository<Compra, Long> {
     Optional<Compra> findByMpPaymentId(Long mpPaymentId);
 
     boolean existsByMpPaymentId(Long mpPaymentId);
+
+
 }
