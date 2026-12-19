@@ -36,12 +36,11 @@ public interface CompraRepository extends JpaRepository<Compra, Long> {
             LEFT JOIN FETCH d.producto
             WHERE UPPER(c.estado) = UPPER(:estado)
             ORDER BY c.idCompra DESC
-            """)
+            """)            
+    List<Compra> buscarPorEstadoParaVendedor(@Param("estado") String estado);
 
     @Query("SELECT COALESCE(MAX(c.numeroOrden), 0) FROM Compra c")
     Long buscarMaxNumeroOrden();
-            
-    List<Compra> buscarPorEstadoParaVendedor(@Param("estado") String estado);
 
     Optional<Compra> findByPreferenceId(String preferenceId);
 
