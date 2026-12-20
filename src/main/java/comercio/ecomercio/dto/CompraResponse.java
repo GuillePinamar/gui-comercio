@@ -13,7 +13,6 @@ public record CompraResponse(
         BigDecimal total,
         String preferenceId,
         String urlPago,
-        List<DetalleCompraResponse> items,
-        Long numeroOrden) {
+        List<DetalleCompraResponse> items) {
 
 }

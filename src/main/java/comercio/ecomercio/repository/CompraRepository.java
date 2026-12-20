@@ -39,9 +39,6 @@ public interface CompraRepository extends JpaRepository<Compra, Long> {
             """)            
     List<Compra> buscarPorEstadoParaVendedor(@Param("estado") String estado);
 
-    @Query("SELECT COALESCE(MAX(c.numeroOrden), 0) FROM Compra c")
-    Long buscarMaxNumeroOrden();
-
     Optional<Compra> findByPreferenceId(String preferenceId);
 
     Optional<Compra> findByMpPaymentId(Long mpPaymentId);
