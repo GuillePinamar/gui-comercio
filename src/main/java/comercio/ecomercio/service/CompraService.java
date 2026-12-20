@@ -44,7 +44,7 @@ public class CompraService {
         this.mercadoPagoServicio = mercadoPagoServicio;
     }
 
-        @Transactional
+    @Transactional
     public CompraResponse crearCompra(Long idUsuario, CrearCompraRequest request) {
         if (idUsuario == null) {
             throw new Excepciones("Debe iniciar sesión para realizar una compra.");
@@ -105,12 +105,11 @@ public class CompraService {
 
         Compra guardada = compraRepositorio.save(compra);
 
-	// Asignar número de orden correlativo sin tocar idCompra (external_reference de MP)
+        // Asignar número de orden correlativo sin tocar idCompra (external_reference de MP)
         Long ultimoNumero = compraRepositorio.buscarMaxNumeroOrden();
         long siguienteNumero = (ultimoNumero == null ? 0L : ultimoNumero) + 1L;
         guardada.setNumeroOrden(siguienteNumero);
         guardada = compraRepositorio.save(guardada);
-
 
         if ("TRANSFERENCIA".equals(metodoPago)) {
             return mapearAResponse(guardada, null);
@@ -123,7 +122,6 @@ public class CompraService {
         String urlPago = pref.initPoint() != null ? pref.initPoint() : pref.sandboxInitPoint();
         return mapearAResponse(guardada, urlPago);
     }
-
 
     @Transactional(readOnly = true)
     public List<CompraResponse> obtenerHistorialUsuario(Long idUsuario) {
@@ -144,7 +142,7 @@ public class CompraService {
                 : compraRepositorio.buscarTodasParaVendedor();
 
         return compras.stream()
-                .map(this::mapearAVendedorResponse)
+                .map(c -> mapearAVendedorResponse(c))
                 .toList();
     }
 
@@ -231,7 +229,6 @@ public class CompraService {
 
         aplicarCambioEstado(compra, estadoDestino, paymentId);
     }
-
 
     @Transactional
     public CompraResponse reintentarPago(Long compraId, Long idUsuario) {
@@ -329,7 +326,8 @@ public class CompraService {
                 c.getTotal(),
                 c.getPreferenceId(),
                 urlPago,
-                itemsResp
+                itemsResp,
+                c.getNumeroOrden()
         );
     }
 
@@ -373,7 +371,8 @@ public class CompraService {
                 metodoPagoResp,
                 c.getMpPaymentId(),
                 c.getTotal(),
-                itemsResp
+                itemsResp,
+                c.getNumeroOrden()
         );
     }
 }
