@@ -105,6 +105,12 @@ public class CompraService {
 
         Compra guardada = compraRepositorio.save(compra);
 
+	// Asignar número de orden correlativo sin tocar idCompra (external_reference de MP)
+        Long ultimoNumero = compraRepositorio.buscarMaxNumeroOrden();
+        long siguienteNumero = (ultimoNumero == null ? 0L : ultimoNumero) + 1L;
+        guardada.setNumeroOrden(siguienteNumero);
+        guardada = compraRepositorio.save(guardada);
+
 
         if ("TRANSFERENCIA".equals(metodoPago)) {
             return mapearAResponse(guardada, null);

@@ -11,6 +11,9 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface CompraRepository extends JpaRepository<Compra, Long> {
 
+    @Query("SELECT COALESCE(MAX(c.numeroOrden), 0) FROM Compra c")
+    Long buscarMaxNumeroOrden();
+
     @Query("""
             SELECT DISTINCT c FROM Compra c
             LEFT JOIN FETCH c.items d

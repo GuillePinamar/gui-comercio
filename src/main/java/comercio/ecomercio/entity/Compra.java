@@ -57,5 +57,8 @@ public class Compra {
 
     @Column(name = "metodo_pago", nullable = false, length = 30)
     private String metodoPago = "MERCADO_PAGO";
+
+    @Column(name = "numero_orden", unique = true)
+    private Long numeroOrden;
     
 }
