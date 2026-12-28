@@ -23,7 +23,7 @@ public class MercadoPagoService {
     public record PreferenciaCreada(String id, String initPoint, String sandboxInitPoint) {
     }
 
-    public record DetallePagoMercadoPago(Long paymentId, String status, String externalReference) {
+    public record DetallePagoMercadoPago(Long paymentId, String status, String statusDetail, String externalReference) {
     }
 
     @Value("${mercadopago.access-token:}")
@@ -107,6 +107,7 @@ public class MercadoPagoService {
             return new DetallePagoMercadoPago(
                     payment.getId(),
                     payment.getStatus(),
+		    payment.getStatusDetail(),
                     payment.getExternalReference()
             );
         } catch (NumberFormatException ex) {

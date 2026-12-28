@@ -230,7 +230,7 @@ public class CompraService {
         aplicarCambioEstado(compra, estadoDestino, paymentId);
     }
 
-    @Transactional
+   @Transactional
     public CompraResponse reintentarPago(Long compraId, Long idUsuario) {
         if (idUsuario == null) {
             throw new Excepciones("Debe iniciar sesión para reintentar el pago.");
@@ -241,6 +241,11 @@ public class CompraService {
 
         if (!compra.getUsuario().getIdUsuario().equals(idUsuario)) {
             throw new Excepciones("No tenés permiso para reintentar el pago de esta compra.");
+        }
+
+        String metodoPago = compra.getMetodoPago() != null ? compra.getMetodoPago().toUpperCase() : "MERCADO_PAGO";
+        if (!"MERCADO_PAGO".equals(metodoPago)) {
+            throw new Excepciones("Solo se puede reintentar el pago de compras abonadas con Mercado Pago.");
         }
 
         if (!"PENDIENTE".equalsIgnoreCase(compra.getEstado())) {
@@ -256,11 +261,22 @@ public class CompraService {
     }
 
     private CompraResponse aplicarCambioEstado(Compra compra, String estadoDestino, Long paymentId) {
+        String estadoActual = compra.getEstado();
+        boolean yaAprobadaConOtroPago = "APROBADO".equals(estadoActual)
+                && compra.getMpPaymentId() != null
+                && paymentId != null
+                && !paymentId.equals(compra.getMpPaymentId());
+
+        if (yaAprobadaConOtroPago) {
+            log.warn("Webhook ignorado por conflicto de paymentId en compra aprobada -> compraId={}, actual={}, entrante={}",
+                    compra.getIdCompra(), compra.getMpPaymentId(), paymentId);
+            return mapearAResponse(compra, null);
+        }
+
         if (paymentId != null && !paymentId.equals(compra.getMpPaymentId())) {
             compra.setMpPaymentId(paymentId);
         }
 
-        String estadoActual = compra.getEstado();
         if (estadoDestino.equals(estadoActual)) {
             Compra guardada = compraRepositorio.save(compra);
             return mapearAResponse(guardada, null);
@@ -282,7 +298,7 @@ public class CompraService {
         compra.setEstado(estadoDestino);
         Compra actualizada = compraRepositorio.save(compra);
         return mapearAResponse(actualizada, null);
-    }
+    }	
 
     private String mapearEstadoMercadoPago(String estadoMp) {
         return switch (estadoMp.trim().toLowerCase()) {
