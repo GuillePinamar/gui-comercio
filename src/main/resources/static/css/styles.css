@@ -61,3 +61,10 @@ body.sin-sesion #sidebarMenu {
 .site-footer-dark .footer-link:hover {
     color: #ffffff;
 }
+
+@media (max-width: 767.98px) {
+    #buscadorVentasAdmin,
+    #buscadorHistorial {
+        width: 100% !important;
+    }
+}

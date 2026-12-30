@@ -13,7 +13,7 @@
         <header>
             <nav class="navbar bg-body-tertiary border-bottom">
                 <div class="container-fluid px-3 px-lg-4">
-                    <a class="navbar-brand d-flex align-items-center gap-2 fw-bold py-0" data-vista="catalogo">
+                    <a class="navbar-brand d-flex align-items-center gap-2 fw-bold py-0" href="#" data-vista="catalogo">
                         <img src="img/logo-navbar.png"
                              alt="Logo Gui-Comercio"
                              height="60"
@@ -22,12 +22,20 @@
                         <span>Gui-Comercio</span>
                     </a>
                     <div class="d-flex align-items-center gap-2">
-                        <button class="btn btn-outline-primary btn-sm d-none" id="btnAbrirCarrito">
-                            <i class="bi bi-cart3 me-1" aria-hidden="true"></i>
-                            Carrito (<span id="contadorCarrito">0</span>)
-                        </button>
+                        <div class="d-none d-xl-flex align-items-center gap-3 small text-muted me-2">
+                            <a href="https://wa.me/5492254416588"
+                               target="_blank"
+                               rel="noopener"
+                               class="text-decoration-none text-body-secondary">
+                                <i class="bi bi-whatsapp me-1 text-success" aria-hidden="true"></i>+54 9 2254 416588
+                            </a>
+                            <a href="mailto:kambun@gmail.com"
+                               class="text-decoration-none text-body-secondary">
+                                <i class="bi bi-envelope me-1" aria-hidden="true"></i>kambun@gmail.com
+                            </a>
+                        </div>
                         <div id="navUsuarioInvitado">
-                            <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalAuth">
+                            <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalAuth">
                                 <i class="bi bi-box-arrow-in-right me-1" aria-hidden="true"></i>
                                 Ingresar
                             </button>
@@ -39,7 +47,7 @@
                                  class="rounded-circle border"
                                  style="width: 32px; height: 32px; object-fit: cover;">
                             <span id="nombreUsuarioLogueado" class="fw-semibold small"></span>
-                            <button id="btnLogout" class="btn btn-outline-secondary btn-sm">
+                            <button type="button" id="btnLogout" class="btn btn-outline-secondary btn-sm">
                                 <i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i>
                                 Salir
                             </button>
@@ -65,6 +73,13 @@
                         <a class="list-group-item list-group-item-action rounded d-none" href="#" data-vista="perfil">
                             <i class="bi bi-person-circle me-2" aria-hidden="true"></i>Mi perfil
                         </a>
+                    </div>
+
+                    <div class="mt-3 pt-3 border-top d-grid">
+                        <button type="button" class="btn btn-outline-primary btn-sm d-none" id="btnAbrirCarrito">
+                            <i class="bi bi-cart3 me-1" aria-hidden="true"></i>
+                            Carrito (<span id="contadorCarrito">0</span>)
+                        </button>
                     </div>
                 </aside>
 
@@ -110,7 +125,7 @@
                                             <input type="number" class="form-control" id="filtroPrecioMax" min="0" step="0.01" placeholder="Sin tope">
                                         </div>
                                         <div class="col-md-1 d-grid gap-1">
-                                            <button class="btn btn-dark" id="btnFiltrar" title="Buscar">
+                                            <button type="button" class="btn btn-dark" id="btnFiltrar" title="Buscar">
                                                 <i class="bi bi-search" aria-hidden="true"></i>
                                                 <span class="d-md-none ms-1">Ir</span>
                                             </button>
@@ -200,30 +215,56 @@
                                         <h4 class="h5 mb-0">
                                             <i class="bi bi-truck me-2 text-primary" aria-hidden="true"></i>Pedidos de clientes y envíos
                                         </h4>
-                                        <small class="text-muted">Revisá compras aprobadas, domicilio de entrega y marcá los envíos realizados.</small>
+                                        <small class="text-muted" id="resumenVentasAdmin">Revisá compras aprobadas, domicilio de entrega y marcá los envíos realizados.</small>
                                     </div>
-                                    <div class="d-flex align-items-center gap-2">
+                                    <div class="d-flex flex-wrap flex-md-nowrap align-items-center gap-2">
+                                        <input type="search"
+                                               id="buscadorVentasAdmin"
+                                               class="form-control form-control-sm"
+                                               style="width: 230px;"
+                                               placeholder="Orden, cliente o producto...">
                                         <select id="filtroEstadoVentasAdmin" class="form-select form-select-sm w-auto" aria-label="Filtrar pedidos por estado">
                                             <option value="APROBADO" selected>Aprobados (para despachar)</option>
                                             <option value="TODOS">Todos los estados</option>
                                             <option value="PENDIENTE">Pendientes</option>
                                             <option value="RECHAZADO">Rechazados</option>
                                         </select>
-                                        <button type="button" class="btn btn-sm btn-outline-secondary" id="btnRefrescarVentasAdmin">
+                                        <button type="button" class="btn btn-sm btn-outline-secondary text-nowrap" id="btnRefrescarVentasAdmin">
                                             <i class="bi bi-arrow-clockwise me-1" aria-hidden="true"></i>Actualizar
                                         </button>
                                     </div>
                                 </div>
                                 <div id="contenedorVentasAdmin" class="d-flex flex-column gap-3"></div>
+                                <nav id="paginacionVentasAdmin" class="mt-4 d-flex justify-content-center" aria-label="Paginación de pedidos"></nav>
                             </div>
                         </section>
 
                         <!-- Vista Historial -->
                         <section id="vistaHistorial" class="d-none">
-                            <h3 class="h4 mb-3">
-                                <i class="bi bi-receipt me-2 text-primary" aria-hidden="true"></i>Historial de compras
-                            </h3>
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                                <div>
+                                    <h3 class="h4 mb-0">
+                                        <i class="bi bi-receipt me-2 text-primary" aria-hidden="true"></i>Historial de compras
+                                    </h3>
+                                    <small class="text-muted" id="resumenHistorial">Consultá tus pedidos y el estado de tus pagos.</small>
+                                </div>
+                                <div class="d-flex flex-wrap flex-md-nowrap align-items-center gap-2">
+                                    <input type="search"
+                                           id="buscadorHistorial"
+                                           class="form-control form-control-sm"
+                                           style="width: 230px;"
+                                           placeholder="Orden o producto...">
+                                    <select id="filtroEstadoHistorial" class="form-select form-select-sm w-auto" aria-label="Filtrar compras por estado">
+                                        <option value="TODOS" selected>Todos los estados</option>
+                                        <option value="APROBADO">Aprobados</option>
+                                        <option value="PENDIENTE">Pendientes</option>
+                                        <option value="RECHAZADO">Rechazados</option>
+                                    </select>
+                                </div>
+                            </div>
+
                             <div id="contenedorHistorial" class="d-grid gap-3"></div>
+                            <nav id="paginacionHistorial" class="mt-4 d-flex justify-content-center" aria-label="Paginación del historial"></nav>
                         </section>
 
                         <!-- Vista Mi Perfil -->
@@ -377,12 +418,12 @@
                                     <div class="fw-semibold small text-uppercase footer-heading mb-2">Contacto</div>
                                     <ul class="list-unstyled d-grid gap-1 small footer-muted mb-0">
                                         <li>
-                                            <a href="https://wa.me/5491100000000" target="_blank" rel="noopener" class="text-decoration-none footer-link">
+                                            <a href="https://wa.me/5492254416588" target="_blank" rel="noopener" class="text-decoration-none footer-link">
                                                 <i class="bi bi-whatsapp me-1 text-success" aria-hidden="true"></i>+54 9 2254 416588
                                             </a>
                                         </li>
                                         <li>
-                                            <a href="mailto:contacto@gui-comercio.com" class="text-decoration-none footer-link">
+                                            <a href="mailto:kambun@gmail.com" class="text-decoration-none footer-link">
                                                 <i class="bi bi-envelope me-1" aria-hidden="true"></i>kambun@gmail.com
                                             </a>
                                         </li>
@@ -432,12 +473,9 @@
                                 </select>
                             </div>
                             <div>
-                                <label class="form-label" for="editProdImagenUrl">URL de imagen (opcional)</label>
-                                <div>
-                                    <label class="form-label small text-muted mb-1" for="editProdImagenArchivo">Cambiar imagen (opcional)</label>
-                                    <input type="file" class="form-control form-control-sm" id="editProdImagenArchivo" accept="image/*">
-                                    <div class="form-text">Si no elegís un archivo nuevo, se conserva la imagen actual.</div>
-                                </div>
+                                <label class="form-label" for="editProdImagenArchivo">Cambiar imagen (opcional)</label>
+                                <input type="file" class="form-control form-control-sm" id="editProdImagenArchivo" accept="image/*">
+                                <div class="form-text">Si no elegís un archivo nuevo, se conserva la imagen actual.</div>
                             </div>
                         </div>
                         <div class="modal-footer">
@@ -483,9 +521,7 @@
                             </div>
 
                             <!-- Datos bancarios visibles al seleccionar Transferencia -->
-                            <div id="infoTransferencia" class="mt-3 d-none">
-                                
-                            </div>
+                            <div id="infoTransferencia" class="mt-3 d-none"></div>
                         </div>
                     </div>
                     <div class="modal-footer justify-content-between">
@@ -524,12 +560,12 @@
                         <div id="alertaAuth" class="alert alert-danger d-none py-2 small" role="alert"></div>
                         <ul class="nav nav-tabs nav-fill mb-3" role="tablist">
                             <li class="nav-item">
-                                <button class="nav-link active" id="tabBtnLogin" data-bs-toggle="tab" data-bs-target="#tabLogin">
+                                <button type="button" class="nav-link active" id="tabBtnLogin" data-bs-toggle="tab" data-bs-target="#tabLogin">
                                     <i class="bi bi-box-arrow-in-right me-1" aria-hidden="true"></i>Iniciar sesión
                                 </button>
                             </li>
                             <li class="nav-item">
-                                <button class="nav-link" id="tabBtnRegistro" data-bs-toggle="tab" data-bs-target="#tabRegistro">
+                                <button type="button" class="nav-link" id="tabBtnRegistro" data-bs-toggle="tab" data-bs-target="#tabRegistro">
                                     <i class="bi bi-person-plus me-1" aria-hidden="true"></i>Registrarse
                                 </button>
                             </li>
@@ -586,10 +622,8 @@
                             alerta.textContent = "";
                         }
                     }
-                    if (formLoginEl)
-                        formLoginEl.reset();
-                    if (formRegistroEl)
-                        formRegistroEl.reset();
+                    if (formLoginEl) formLoginEl.reset();
+                    if (formRegistroEl) formRegistroEl.reset();
                 }
 
                 if (modalAuthEl) {
