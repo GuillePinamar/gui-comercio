@@ -13,7 +13,7 @@ const CARRITO_KEY = "gui_comercio_carrito";
 const SIN_IMAGEN_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='220' viewBox='0 0 400 220'%3E%3Crect width='400' height='220' fill='%23eef1f4'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%236c757d' font-family='sans-serif' font-size='16'%3ESin imagen%3C/text%3E%3C/svg%3E";
 
 const DATOS_TRANSFERENCIA = {
-    titular: "Sosa Guillermo",
+    titular: "Carlos Guillermo Sosa",
     banco: "Banco Provincia",
     alias: "SAL.COLOR.BALDE",
     cbu: "0140430603690408709783",
